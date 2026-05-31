@@ -1,0 +1,113 @@
+<div class="w-100">
+    
+    <!-- СЕКЦІЯ 1: АКТИВНІ МІСІЇ (В ПОВІТРІ) -->
+    <div class="mb-5">
+        <div class="block-section-title mb-4">АКТИВНІ МІСІЇ (В ПОВІТРІ)</div>
+        <div class="d-flex flex-wrap gap-4 justify-content-center">
+            {% for mission in missions %}
+                {% if mission.status == 'combat_flight' or mission.status == 'ntp_flight' %}
+                    <div class="card mission-card p-3 {% if mission.status == 'combat_flight' %}card-combat{% else %}card-ntp{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold m-0 text-white">{{ mission.contact_person }}</h5>
+                            <span class="badge-status {% if mission.status == 'combat_flight' %}badge-combat{% endif %}">
+                                {% if mission.status == 'combat_flight' %}БОЙОВИЙ{% else %}ПОВІТРЯ{% endif %}
+                            </span>
+                        </div>
+                        <div class="small text-white-50 mb-3 border-bottom border-secondary pb-2" style="font-size: 11px;">
+                            Засіб: {{ mission.vehicle_type }} | Підрозділ: {{ mission.department }}
+                        </div>
+                        
+                        <div class="d-flex flex-column gap-2 font-monospace" style="font-size: 13px;">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">📊 Статус місії:</span>
+                                <span class="{% if mission.status == 'combat_flight' %}status-red{% else %}status-purple{% endif %}">
+                                    {% if mission.status == 'combat_flight' %}В бою{% else %}В повітрі{% endif %}
+                                </span>
+                            </div>
+                            
+                            {% if mission.status == 'combat_flight' %}
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">🎯 Ціль:</span>
+                                <span class="fw-bold text-white">{{ mission.target_number }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">📺 Відео:</span>
+                                <span class="fw-bold text-white">{{ mission.video_frequency }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">🎛️ Керування:</span>
+                                <span class="fw-bold text-white">{{ mission.control_frequency }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3 pt-2 border-top border-secondary d-flex justify-content-between align-items-center">
+                            <small class="text-muted" style="font-size: 10px;">Зліт: {{ mission.actual_start_time|date:"H:i:s" }}</small>
+                            <a href="{% url 'change_status' mission.id 'return_to_active' %}" class="btn btn-xs btn-outline-danger py-0 px-2 fw-bold" style="font-size: 11px; border-radius: 4px;">Посадити</a>
+                        </div>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <div class="text-muted small font-monospace w-100 text-center py-2">Активних бортів у повітрі немає.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- СЕКЦІЯ 2: СТАТУСИ НА ЗЕМЛІ -->
+    <div class="row">
+        <!-- Блок Чергування -->
+        <div class="col-md-6 mb-4">
+            <div class="block-section-title mb-3">ГОТОВІ ДО ВИЛЬОТУ (НА ЧЕРГУВАННІ)</div>
+            <div class="d-flex flex-column gap-2 align-items-center">
+                {% for mission in missions %}
+                    {% if mission.status == 'active' %}
+                        <div class="card mission-card card-ready p-3 w-100" style="max-width: 100%;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="fw-bold m-0 text-white">{{ mission.contact_person }} <small class="text-muted font-monospace">({{ mission.vehicle_type }})</small></h6>
+                                    <small class="text-muted" style="font-size: 11px;">Сектор: {{ mission.location }} // В:{{ mission.working_height }}м</small>
+                                </div>
+                                <span class="status-green small">🟢 Готовий</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+            </div>
+        </div>
+
+        <!-- Блок Не БГ -->
+        <div class="col-md-6 mb-4">
+            <div class="block-section-title mb-3">НЕСПРАВНІ / ЗАТРИМКА (НЕ БГ)</div>
+            <div class="d-flex flex-column gap-2 align-items-center">
+                {% for mission in missions %}
+                    {% if mission.status == 'not_ready' %}
+                        <div class="card mission-card card-not-ready p-3 w-100" style="max-width: 100%;">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h6 class="fw-bold m-0 text-white">{{ mission.contact_person }}</h6>
+                                <span class="badge-status badge-orange">НЕ БГ</span>
+                            </div>
+                            <div class="font-monospace text-warning" style="font-size: 12px;">
+                                ⚠️ {{ mission.not_ready_reason }}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Позачергове HTMX OOB оновлення стрічки логів подій -->
+<div id="log-list" hx-swap-oob="innerHTML">
+    {% for log in logs %}
+        <li class="list-group-item d-flex justify-content-between align-items-start py-2 border-0 bg-transparent text-white-50 font-monospace" style="font-size: 12px; border-bottom: 1px solid #2d2d35 !important;">
+            <div class="me-auto">
+                <span class="text-muted">[{{ log.timestamp|date:"H:i:s" }}]</span>
+                <strong style="color: #9d4edf;">{{ log.mission.contact_person }}</strong>: 
+                <span class="text-white">{{ log.details }}</span>
+            </div>
+            <span class="text-muted px-2" style="font-size: 11px;">[{{ log.operator.username }}]</span>
+        </li>
+    {% endfor %}
+</div>

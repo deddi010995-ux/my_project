@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .btn-hud-capsule {
+        background-color: #16161a !important; 
+        border: 1px solid #3d3d45 !important; 
+        border-radius: 12px !important;       
+        padding: 6px !important;              
+        display: flex !important;
+        align-items: center !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease-in-out;
+        width: 100%;
+        min-height: 70px;                     
+    }
+
+    .hud-icon-block {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px !important;       
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .hud-text-block {
+        flex-grow: 1;
+        text-align: center;
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        padding-right: 56px; 
+    }
+
+    /* Велика зелена кнопка старту чергування */
+    .btn-start-duty {
+        background-color: #198754 !important;
+        border-color: #157347 !important;
+    }
+    .btn-start-duty .hud-icon-block {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+    .btn-start-duty .hud-text-block {
+        color: #ffffff;
+    }
+    .btn-start-duty:hover {
+        background-color: #157347 !important;
+        box-shadow: 0 0 15px rgba(25, 135, 84, 0.4);
+    }
+</style>
+
+<div class="app-body d-flex flex-column justify-content-center py-4">
+    
+    <div class="text-center mb-4">
+        <h3 class="hud-field-label" style="color: #0096ff; font-size: 1.3rem; letter-spacing: 2px;">ЗАЯВКУ ПРИЙНЯТО</h3>
+        <p class="text-muted small">Картка сформована, очікування старту зміни</p>
+    </div>
+
+    <!-- Тактична інформаційна панель із даними картки -->
+    <div class="d-flex flex-column gap-2 text-start p-3 rounded mb-4 shadow-sm" style="font-size: 14px; background-color: #16161a; border: 1px solid #3d3d45; font-family: monospace; color: #b5b5bd;">
+        <div class="d-flex justify-content-between"><span class="text-muted">БКП:</span> <b>{{ mission.bkp }}</b></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Борт:</span> <b>{{ mission.uav_board }}</b></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Підрозділ:</span> <b>{{ mission.department }}</b></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Район:</span> <b>{{ mission.location }}</b></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Контакт:</span> <b>{{ mission.contact_person }}</b></div>
+    </div>
+
+    <!-- Велика кнопка: ПОЧАТИ ЧЕРГУВАННЯ (Перехід до стану БГ 1 за схемою) -->
+    <a href="{% url 'change_status' mission.id 'start_duty' %}" class="btn-hud-capsule btn-start-duty">
+        <div class="hud-icon-block">🛡️</div>
+        <div class="hud-text-block">Почати чергування</div>
+    </a>
+
+</div>
+
+{% endblock %}

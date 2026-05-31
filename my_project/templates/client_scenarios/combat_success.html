@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Фікс для того, щоб рамка не вилазила праворуч, та загальний стиль полів */
+    .hud-field-input {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        background-color: #16161a !important;
+        border: 1px solid #3d3d45 !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        padding: 10px 12px !important;
+        font-size: 15px !important;
+        outline: none !important;
+        transition: border-color 0.2s ease-in-out;
+    }
+    
+    /* Підсвічування поля при натисканні (зелений колір під тон заголовка) */
+    .hud-field-input:focus {
+        border-color: #198754 !important;
+    }
+
+    /* Стиль для підпису поля */
+    .hud-field-label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+</style>
+
+<div class="app-body d-flex flex-column justify-content-center py-4">
+    <div class="text-center mb-4">
+        <h3 style="color: #198754; font-size: 1.3rem; letter-spacing: 2px; font-weight: 700;">💥 ФІКСАЦІЯ РЕЗУЛЬТАТУ</h3>
+    </div>
+    
+    <form method="POST" action="{% url 'change_status' mission.id 'back_to_bg1' %}" class="w-100">
+        {% csrf_token %}
+        <input type="hidden" name="sub_action" value="Підрив по цілі">
+        
+        <div class="mb-4">
+            <label class="hud-field-label" style="color: #198754;">По якій цілі здійснено підрив</label>
+            <input type="text" name="target_destroyed" class="hud-field-input" required value="{{ mission.target_number }}">
+        </div>
+        
+        <button type="submit" class="btn-hud-capsule" style="background-color: #198754 !important; border-color: #157347 !important; min-height: 70px; display: flex; align-items: center; width: 100%; border-radius: 12px; padding: 6px; border: 1px solid transparent; transition: background-color 0.2s;">
+            <div class="hud-icon-block" style="width: 56px; height: 56px; border-radius: 10px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 22px;">🔥</div>
+            <div class="hud-text-block" style="flex-grow: 1; text-align: center; color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; padding-right: 56px;">Так тримати!</div>
+        </button>
+    </form>
+</div>
+{% endblock %}

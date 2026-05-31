@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<script src="https://unpkg.com"></script>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        
+        <!-- ОНОВЛЮВАНИЙ КАРТКОВИЙ БЛОК МОНІТОРИНГУ ПО ЦЕНТРУ -->
+        <div class="d-flex justify-content-center text-center mb-5">
+            <div id="manager-table-body" class="w-100 text-start" hx-get="{% url 'manager_table_updates' %}" hx-trigger="every 3s" hx-swap="innerHTML">
+                {% include 'partials/manager_table.html' %}
+            </div>
+        </div>
+
+        <!-- ЖУРНАЛ ПОДІЙ ЗМІНИ (СТРІЧКА ЛОГІВ НА ТЛІ) -->
+        <div class="card border-0 rounded-3 p-3 shadow-sm" style="background-color: #16161a !important;">
+            <h6 class="fw-bold font-monospace text-uppercase tracking-wider mb-3" style="color: #7d7d85; font-size: 12px;">
+                📋 Стрічка логів системи за добу
+            </h6>
+            <div style="max-height: 220px; overflow-y: auto;">
+                <ul class="list-group list-group-flush" id="log-list">
+                    {% for log in logs %}
+                        <li class="list-group-item d-flex justify-content-between align-items-start py-2 border-0 bg-transparent text-white-50 font-monospace" style="font-size: 12px; border-bottom: 1px solid #2d2d35 !important;">
+                            <div class="me-auto">
+                                <span class="text-muted">[{{ log.timestamp|date:"H:i:s" }}]</span>
+                                <strong style="color: #9d4edf;">{{ log.mission.contact_person }}</strong>: 
+                                <span class="text-white">{{ log.details }}</span>
+                            </div>
+                            <span class="text-muted px-2" style="font-size: 11px;">[{{ log.operator.username }}]</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-center text-muted bg-transparent border-0 p-3">Події відсутні.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

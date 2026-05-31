@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Стилізація кнопок */
+    .btn-hud-capsule {
+        background-color: #16161a !important; 
+        border: 1px solid #3d3d45 !important; 
+        border-radius: 12px !important;       
+        padding: 6px !important;              
+        display: flex !important;
+        align-items: center !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease-in-out;
+        width: 100%;
+        min-height: 70px;                     
+    }
+
+    .hud-icon-block {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px !important;       
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .hud-text-block {
+        flex-grow: 1;
+        text-align: center;
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        padding-right: 56px; 
+    }
+
+    /* 1. Кнопка Небо по цілі (Синьо-блакитний неон системи) */
+    .btn-combat-node .hud-icon-block { background-color: rgba(0, 150, 255, 0.2); color: #0096ff; }
+    .btn-combat-node .hud-text-block { color: #0096ff; }
+    .btn-combat-node:hover {
+        border-color: #0096ff !important;
+        box-shadow: 0 0 15px rgba(0, 150, 255, 0.4);
+    }
+
+    /* 2. Кнопка НТП (Фіолетовий неон системи) */
+    .btn-ntp-node .hud-icon-block { background-color: rgba(157, 78, 223, 0.2); color: #b166f0; }
+    .btn-ntp-node .hud-text-block { color: #b166f0; }
+    .btn-ntp-node:hover {
+        border-color: #9d4edf !important;
+        box-shadow: 0 0 15px rgba(157, 78, 223, 0.4);
+    }
+
+    /* 3. Кнопка НЕ БГ (Аварійний помаранчевий неон) */
+    .btn-warning-node .hud-icon-block { background-color: rgba(255, 170, 0, 0.2); color: #ffaa00; }
+    .btn-warning-node .hud-text-block { color: #ffaa00; }
+    .btn-warning-node:hover {
+        border-color: #ffaa00 !important;
+        box-shadow: 0 0 15px rgba(255, 170, 0, 0.4);
+    }
+
+    /* 4. Кнопка ЗАВЕРШИТИ ЧЕРГУВАННЯ (Бойовий червоний неон) */
+    .btn-close-node .hud-icon-block { background-color: rgba(255, 51, 102, 0.2); color: #ff3366; }
+    .btn-close-node .hud-text-block { color: #ff3366; }
+    .btn-close-node:hover {
+        border-color: #ff3366 !important;
+        box-shadow: 0 0 15px rgba(255, 51, 102, 0.4);
+    }
+    
+    /* Маленька кнопка редагування картки */
+    .btn-edit-sub {
+        font-size: 12px;
+        color: #7d7d85;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    .btn-edit-sub:hover { color: #ffffff; }
+</style>
+
+<div class="app-body d-flex flex-column justify-content-center py-4">
+    
+    <!-- Статус системи зверху для інформативності -->
+    <div class="text-center mb-4">
+        <span class="badge bg-success px-3 py-2" style="font-size: 14px; letter-spacing: 1px;">СТАТУС: БГ 1</span>
+    </div>
+    
+    <!-- 4 ГОЛОВНІ КНОПКИ ЗГІДНО БЛОК-СХЕМИ -->
+    <div class="d-flex flex-column gap-3 w-100">
+        
+        <!-- 1. КНОПКА: НЕБО ПО ЦІЛІ -->
+        <a href="?view=form_combat" class="btn-hud-capsule btn-combat-node">
+            <div class="hud-icon-block">🎯</div>
+            <div class="hud-text-block">Небо по цілі</div>
+        </a>
+        
+        <!-- 2. КНОПКА: НТП -->
+        <a href="{% url 'change_status' mission.id 'go_ntp' %}" class="btn-hud-capsule btn-ntp-node">
+            <div class="hud-icon-block">⚡</div>
+            <div class="hud-text-block">НТП</div>
+        </a>
+        
+        <!-- 3. КНОПКА: НЕ БГ -->
+        <a href="?view=form_not_ready" class="btn-hud-capsule btn-warning-node">
+            <div class="hud-icon-block">⚠️</div>
+            <div class="hud-text-block">Не БГ</div>
+        </a>
+        
+        <!-- 4. КНОПКА: ЗАВЕРШИТИ ЧЕРГУВАННЯ -->
+        <a href="{% url 'change_status' mission.id 'finish' %}" class="btn-hud-capsule btn-close-node mt-2">
+            <div class="hud-icon-block">🛑</div>
+            <div class="hud-text-block">Завершити чергування</div>
+        </a>
+
+    </div>
+
+    <!-- Посилання "Редагувати картку" під кнопками згідно схеми -->
+    <div class="text-center mt-4">
+        <a href="?view=edit_card" class="btn-edit-sub">
+            🔧 Редагувати картку
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

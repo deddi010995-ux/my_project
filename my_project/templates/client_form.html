@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Фікс для того, щоб рамка не вилазила праворуч, та загальний стиль полів */
+    .hud-field-input {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        background-color: #16161a !important;
+        border: 1px solid #3d3d45 !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        padding: 10px 12px !important;
+        font-size: 15px !important;
+        outline: none !important;
+        transition: border-color 0.2s ease-in-out;
+    }
+    
+    /* Підсвічування поля при натисканні (синій HUD-колір) */
+    .hud-field-input:focus {
+        border-color: #0096ff !important;
+    }
+
+    /* Стиль для підписів полей */
+    .hud-field-label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        color: #a0a0aa;
+    }
+
+    /* Стилізація капсульних кнопок */
+    .btn-hud-capsule {
+        border-radius: 12px !important;       
+        padding: 6px !important;              
+        display: flex !important;
+        align-items: center !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease-in-out;
+        width: 100%;
+        min-height: 70px;                     
+        border: 1px solid transparent;
+    }
+
+    .hud-icon-block {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px !important;       
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .hud-text-block {
+        flex-grow: 1;
+        text-align: center;
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    /* Зелена кнопка: Подати */
+    .btn-ntp-node .hud-icon-block { background-color: rgba(255, 255, 255, 0.2); color: #ffffff; }
+    .btn-ntp-node .hud-text-block { color: #ffffff; padding-right: 56px; }
+    .btn-ntp-node:hover {
+        background-color: #157347 !important;
+        box-shadow: 0 0 15px rgba(25, 135, 84, 0.4);
+    }
+
+    /* Червона кнопка: Не зараз */
+    .btn-danger-hud .hud-icon-block { background-color: rgba(255, 255, 255, 0.2); color: #ffffff; }
+    .btn-danger-hud .hud-text-block { color: #ffffff; padding-right: 56px; }
+    .btn-danger-hud:hover {
+        background-color: #bb2d3b !important;
+        box-shadow: 0 0 15px rgba(220, 53, 69, 0.4);
+    }
+</style>
+
+<div class="app-body d-flex flex-column justify-content-center py-4">
+    <!-- Заголовок форми згідно блок-схеми -->
+    <h2 class="text-center mb-4" style="font-size: 1.5rem; letter-spacing: 2px; color: #0096ff; font-weight: 700;">ДОБОВА ЗАЯВКА</h2>
+
+    <form method="POST" class="w-100">
+        {% csrf_token %}
+        <!-- Передаємо екшен для обробки у views.py -->
+        <input type="hidden" name="action" value="submit_request">
+        
+        <!-- БКП та Борт в один рядок -->
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="hud-field-label">БКП (вибрати)</label>
+                <input type="text" name="bkp" class="hud-field-input" required placeholder="напр. БКП-1">
+            </div>
+            <div class="col-6">
+                <label class="hud-field-label">Борт</label>
+                <input type="text" name="uav_board" class="hud-field-input" required placeholder="напр. Борт-07">
+            </div>
+        </div>
+
+        <!-- Підрозділ -->
+        <div class="mb-3">
+            <label class="hud-field-label">Підрозділ</label>
+            <input type="text" name="department" class="hud-field-input" required placeholder="напр. 3 ОШБр">
+        </div>
+        
+        <!-- Частоти відео та керування в один рядок -->
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="hud-field-label">Частота відео</label>
+                <input type="text" name="video_frequency" class="hud-field-input" placeholder="напр. 5.8 GHz">
+            </div>
+            <div class="col-6">
+                <label class="hud-field-label">Частота керування</label>
+                <input type="text" name="control_frequency" class="hud-field-input" placeholder="напр. 915 MHz">
+            </div>
+        </div>
+
+        <!-- Район (+) -->
+        <div class="mb-3">
+            <label class="hud-field-label">Район (+)</label>
+            <input type="text" name="location" class="hud-field-input" required placeholder="Вкажіть район або сектор">
+        </div>
+        
+        <!-- Параметри радіусу та висоти -->
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="hud-field-label">Радіус (км)</label>
+                <input type="number" name="working_radius" class="hud-field-input" required placeholder="5">
+            </div>
+            <div class="col-6">
+                <label class="hud-field-label">Висота (м)</label>
+                <input type="number" name="working_height" class="hud-field-input" required placeholder="300">
+            </div>
+        </div>
+        
+        <!-- Контакт -->
+        <div class="mb-4">
+            <label class="hud-field-label">Контакт (Позивний)</label>
+            <input type="text" name="contact_person" class="hud-field-input" required placeholder="Введіть ваш позивний">
+        </div>
+        
+        <!-- Кнопки дій згідно схеми (Зелена "Подати" та Червона "Не зараз") -->
+        <div class="d-flex flex-column gap-2">
+            <button type="submit" class="btn-hud-capsule btn-ntp-node" style="background-color: #198754 !important; border-color: #198754 !important;">
+                <div class="hud-icon-block">✓</div>
+                <div class="hud-text-block">Подати</div>
+            </button>
+
+            <a href="{% url 'index' %}" class="btn-hud-capsule btn-danger-hud" style="background-color: #dc3545 !important; border-color: #dc3545 !important;">
+                <div class="hud-icon-block">✕</div>
+                <div class="hud-text-block">Не зараз</div>
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
