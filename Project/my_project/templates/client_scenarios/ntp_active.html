@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Стилізація кнопок */
+    .btn-hud-capsule {
+        background-color: #16161a !important; 
+        border: 1px solid #3d3d45 !important; 
+        border-radius: 12px !important;       
+        padding: 6px !important;              
+        display: flex !important;
+        align-items: center !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease-in-out;
+        width: 100%;
+        min-height: 70px;                     
+    }
+
+    .hud-icon-block {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px !important;       
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .hud-text-block {
+        flex-grow: 1;
+        text-align: center;
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        padding-right: 56px; 
+    }
+
+    /* Кнопка Земля (Сірий технічний колір) */
+    .btn-land-gray .hud-icon-block { background-color: rgba(125, 125, 133, 0.2); color: #a0a0a5; }
+    .btn-land-gray .hud-text-block { color: #a0a0a5; }
+    .btn-land-gray:hover {
+        border-color: #a0a0a5 !important;
+        box-shadow: 0 0 15px rgba(125, 125, 133, 0.3);
+    }
+
+    /* Кнопка Втрата (Аварійний червоний колір) */
+    .btn-lost-red {
+        background-color: #dc3545 !important;
+        border-color: #bb2d3b !important;
+    }
+    .btn-lost-red .hud-icon-block { background-color: rgba(255, 255, 255, 0.15); color: #fff; }
+    .btn-lost-red .hud-text-block { color: #ffffff; }
+    .btn-lost-red:hover {
+        background-color: #bb2d3b !important;
+        box-shadow: 0 0 15px rgba(220, 53, 69, 0.4);
+    }
+</style>
+
+<div class="app-body d-flex flex-column justify-content-center py-4">
+    
+    <!-- Інформаційне табло польоту НТП -->
+    <div class="text-center mb-4">
+        <h3 class="hud-field-label" style="color: #b166f0; font-size: 1.25rem; letter-spacing: 2px;">🛸 РЕЖИМ ПОЛЬОТУ: НТП</h3>
+        <div class="p-2 rounded mt-2 text-start font-monospace small" style="background-color: #16161a; border: 1px solid #3d3d45; color: #b5b5bd;">
+            <div>Відео: <b>{{ mission.video_frequency|default:"1" }}</b></div>
+            <div>Керування: <b>{{ mission.control_frequency|default:"1" }}</b></div>
+        </div>
+    </div>
+
+    <!-- ДВІ КНОПКИ ЗАВЕРШЕННЯ ПОЛЬОТУ ЗГІДНО БЛОК-СХЕМИ -->
+    <div class="d-flex flex-column gap-3 w-100">
+        
+        <!-- Кнопка успішної посадки -->
+        <a href="{% url 'change_status' mission.id 'land_ground' %}" class="btn-hud-capsule btn-land-gray">
+            <div class="hud-icon-block">🛬</div>
+            <div class="hud-text-block">Земля</div>
+        </a>
+        
+        <!-- Кнопка аварійної втрати борту -->
+        <a href="{% url 'change_status' mission.id 'land_lost' %}" class="btn-hud-capsule btn-lost-red">
+            <div class="hud-icon-block">⚠️</div>
+            <div class="hud-text-block">Втрата</div>
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

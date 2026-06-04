@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .hud-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .hud-form {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+    }
+    .btn-hud-capsule {
+        background-color: #16161a;
+        border: 1px solid #3d3d45;
+        border-radius: 12px;
+        padding: 6px;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 70px;
+        box-sizing: border-box;
+        cursor: pointer;
+        transition: transform 0.1s ease, filter 0.2s ease;
+    }
+    /* Ефект натискання для всіх кнопок */
+    .btn-hud-capsule:active {
+        transform: scale(0.98);
+    }
+    .btn-hud-capsule:hover {
+        filter: brightness(1.1);
+    }
+    .hud-icon-block {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+    .hud-text-block {
+        flex-grow: 1;
+        text-align: center;
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #ffffff;
+        /* Компенсуємо ширину лівої іконки, щоб текст був чітко по центру */
+        padding-right: 56px; 
+        box-sizing: border-box;
+    }
+    /* Специфічні класи для статусів */
+    .btn-land-gray { 
+        background-color: #16161a; 
+        border: 1px solid #3d3d45; 
+    }
+    .btn-land-gray .hud-icon-block { background-color: rgba(125, 125, 133, 0.2); color: #a0a0a5; }
+    .btn-land-gray .hud-text-block { color: #a0a0a5; }
+
+    .btn-boom-green { 
+        background-color: #198754; 
+        border: 1px solid #157347; 
+    }
+    .btn-boom-green .hud-icon-block { background-color: rgba(255, 255, 255, 0.15); }
+
+    .btn-lost-red { 
+        background-color: #dc3545; 
+        border: 1px solid #bb2d3b; 
+    }
+    .btn-lost-red .hud-icon-block { background-color: rgba(255, 255, 255, 0.15); }
+</style>
+
+<div class="hud-container">
+   
+    <!-- 1. КНОПКА: ЗЕМЛЯ -->
+    <form method="POST" action="{% url 'change_status' mission.id 'land_ground' %}" class="hud-form">
+        {% csrf_token %}
+        <button type="submit" class="btn-hud-capsule btn-land-gray">
+            <div class="hud-icon-block">🛬</div>
+            <div class="hud-text-block">Земля</div>
+        </button>
+    </form>
+
+    <!-- 2. КНОПКА: ПІДРИВ ПО ЦІЛІ -->
+    <a href="{% url 'client_dashboard' %}?view=combat_success" class="btn-hud-capsule btn-boom-green mb-2" style="width: 100% !important; border: none !important; text-align: left !important; display: flex !important; align-items: center !important; text-decoration: none !important;">
+        <div class="hud-icon-block">💥</div>
+        <div class="hud-text-block" style="margin-left: 10px !important;">Підрив по цілі</div>
+    </a>
+
+
+    <!-- 3. КНОПКА: ВТРАТА -->
+    <form method="POST" action="{% url 'change_status' mission.id 'land_lost' %}" class="hud-form">
+        {% csrf_token %}
+        <button type="submit" class="btn-hud-capsule btn-lost-red">
+            <div class="hud-icon-block">⚠️</div>
+            <div class="hud-text-block">Втрата</div>
+        </button>
+    </form>
+
+</div>
+{% endblock %}

@@ -1,0 +1,306 @@
+<style>
+    /* Главная обертка на весь экран */
+    .hud-schema-wrapper {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        background: transparent !important;
+        z-index: 999999 !important;
+        padding: 24px !important;
+        box-sizing: border-box !important;
+        overflow-y: auto !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Навигационная панель */
+    .hud-filter-nav {
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 12px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+        padding-bottom: 16px !important;
+        margin-bottom: 20px !important;
+        width: 100% !important;
+        align-items: center;
+    }
+    .hud-filter-btn {
+        background: #16161a !important;
+        border: 1px solid #3d3d45 !important;
+        color: #a0a0aa !important;
+        padding: 8px 16px !important;
+        border-radius: 6px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase;
+        text-decoration: none !important;
+    }
+    .hud-mode-separator { margin-left: auto; height: 24px; width: 1px; background: rgba(255,255,255,0.15); }
+    .btn-mode-toggle { background: #1f1f24 !important; border: 1px solid #0096ff !important; color: #0096ff !important; }
+
+    /* ГОРИЗОНТАЛЬНЫЕ БЛОКИ (ТЕПЕРЬ ЭТО НА ТЕГЕ DETAILS) */
+    .hud-lane-block {
+        width: 100% !important;
+        margin-bottom: 16px;
+        box-sizing: border-box;
+        display: block !important;
+    }
+    
+    /* ИНТЕРАКТИВНЫЙ ЗАГОЛОВОК (ТЕГ SUMMARY) С ЦЕНТРИРОВАНИЕМ */
+    .hud-lane-header {
+        width: 100% !important;
+        padding: 10px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #ffffff;
+        border-radius: 4px;
+        margin-bottom: 10px;
+        display: flex !important;
+        justify-content: center !important; /* Центрируем текст по горизонтали */
+        align-items: center !important;
+        cursor: pointer;
+        user-select: none;
+        list-style: none; 
+        transition: filter 0.15s ease-in-out;
+    }
+    .hud-lane-header::-webkit-details-marker {
+        display: none; 
+    }
+    .hud-lane-header:hover {
+        filter: brightness(1.1);
+    }
+    
+    /* Цвета заголовков лент */
+    .bg-lane-sky { background-color: #5e8dcf !important; color: #1e293b !important; }
+    .bg-lane-detonation { background-color: #178715 !important; }
+    .bg-lane-lost { background-color: #dc3545 !important; }
+    .bg-lane-ntp { background-color: #6a5793 !important; color: #1e293b !important; border: 1px solid #cbd5e1; }
+    .bg-lane-ground { background-color: #cecdd0 !important; color: #1e293b !important; border: 1px solid #e2e8f0; }
+    .bg-lane-not-ready { background-color: #fef08a !important; color: #713f12 !important; }
+
+    /* СЕТКА КАРТОЧЕК */
+    .hud-lane-grid {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important;
+        gap: 12px !important;
+        width: 100% !important;
+        margin-top: 10px;
+    }
+
+    /* КАРТОЧКА ЭКИПАЖА */
+    .hud-schema-card {
+        background-color: rgba(22, 22, 26, 0.95) !important;
+        border: 1px solid #2d2d35 !important;
+        border-radius: 4px;
+        padding: 12px !important;
+        display: flex;
+        flex-direction: column;
+        font-family: monospace !important;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #cbd5e1;
+    }
+    
+    .card-row-hud { display: block; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-row-hud span { color: #6c6c73; margin-right: 6px; }
+    .card-crew-highlight { color: #ffffff !important; font-weight: bold; font-family: sans-serif; font-size: 14px; border-bottom: 1px solid #2d2d35; padding-bottom: 4px; margin-bottom: 8px; text-align: center !important; }
+
+    .btn-card-action {
+        background: #198754; color: white; border: none; padding: 4px 8px;
+        font-size: 10px; font-weight: bold; border-radius: 4px; cursor: pointer;
+        text-transform: uppercase; margin-top: 8px; align-self: flex-start;
+    }
+</style>
+<<div class="hud-schema-wrapper">
+
+    <!-- ЧИСТА ПАНЕЛЬ НАВІГАЦІЇ БЕЗ JS -->
+    <div style="display: flex !important; flex-direction: row !important; gap: 12px !important; border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important; padding-bottom: 14px !important; margin-bottom: 24px !important; width: 100% !important; align-items: center; box-sizing: border-box;">
+        <span style="color: #6c6c73; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">📊 Моніторинг Ситуації</span>
+        <div style="margin-left: auto; height: 24px; width: 1px; background: rgba(255,255,255,0.15);"></div>
+        
+        <!-- Просте посилання, яке тепер гарантовано відкриє журнал -->
+        <a href="/audit-logs/" style="background: #1f1f24 !important; border: 1px solid #0096ff !important; color: #0096ff !important; padding: 8px 16px !important; border-radius: 6px !important; font-size: 12px !important; font-weight: 700 !important; text-transform: uppercase; text-decoration: none !important; box-shadow: 0 0 8px rgba(0, 150, 255, 0.2); transition: all 0.15s ease-in-out; display: inline-block !important;">
+            📜 ВІДКРИТИ ЖУРНАЛ РОБОТИ БД
+        </a>
+    </div>
+
+
+    <!-- ================= ЛЕНТА 1: НЕБО ================= -->
+    <details class="hud-lane-block" open>
+        <summary class="hud-lane-header bg-lane-sky">
+            <span> Небо ({{ count_combat }})</span>
+        </summary>
+        <div class="hud-lane-grid">
+            {% for mission in missions_sky %}
+                <div class="hud-schema-card" style="border-top: 3px solid #dc3545;">
+                    <div class="card-crew-highlight">👤 {{ mission.contact_person }}</div>
+                    {% if mission.actual_start_time %}
+                        <div style="text-align: center; font-size: 11px; color: #dc3545; margin-top: -6px; margin-bottom: 8px; font-weight: bold;">⏱️ Зліт: {{ mission.actual_start_time|date:"H:i:s" }}</div>
+                    {% endif %}
+                    <div class="card-row-hud"><span>БКП:</span>{{ mission.bkp|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Борт:</span>{{ mission.uav_board|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота відео:</span>{{ mission.video_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота керування:</span>{{ mission.control_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Позиція:</span>{{ mission.location }}</div>
+                    <div class="card-row-hud" style="margin-top: 4px; border-top: 1px dashed #2d2d35; padding-top: 4px;">
+                        <span style="color:#dc3545;">🎯 Ціль:</span><strong style="color:#dc3545;">{{ mission.target_number|default:"—" }}</strong>
+                    </div>
+                    
+                    <form method="POST" action="{% url 'change_status' mission.id 'back_to_bg1' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="sub_action" value="Посадка з неба">
+                        <button type="submit" class="btn-card-action">🔄 На землю</button>
+                    </form>
+                </div>
+            {% empty %}
+                <div style="color: #6c6c73; font-size: 11px; font-style: italic; padding-left: 10px; width: 100%; text-align: center;">Борти в небі відсутні</div>
+            {% endfor %}
+        </div>
+    </details>
+
+         <!-- ================= ЛЕНТА 2: ПІДРИВ ПО ЦІЛІ (ОНОВЛЕНО ПОД КЛАСС LOG) ================= -->
+    <details class="hud-lane-block" open>
+        <summary class="hud-lane-header bg-lane-detonation">
+            <span>💥 Підрив по Цілі ({{ detonation_success }}) <span style="font-size:10px; font-weight:normal; opacity:0.8; margin-left:10px;">(Дані живуть 30 хв.)</span></span>
+        </summary>
+        <div class="hud-lane-grid">
+            {% for log in missions_detonation %}
+                <div class="hud-schema-card" style="border-top: 3px solid #158754; opacity: 0.9;">
+                    <div class="card-crew-highlight">👤 {{ log.mission.contact_person|default:"Невідомо" }}</div>
+                    <div style="text-align: center; font-size: 11px; color: #158754; margin-top: -6px; margin-bottom: 8px; font-weight: bold;">
+                        ⏱️ Підрив: {{ log.timestamp|date:"H:i:s" }}
+                    </div>
+                    <div class="card-row-hud"><span>БКП:</span>{{ log.mission.bkp|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Борт:</span>{{ log.mission.uav_board|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота відео:</span>{{ log.mission.video_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота керування:</span>{{ log.mission.control_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Позиція:</span>{{ log.mission.location|default:"—" }}</div>
+                    <div class="card-row-hud" style="margin-top: 4px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 4px;">
+    <span style="color: #198754;"> Подія:</span>
+    <span style="color: #fff; font-weight: normal; text-transform: none; letter-spacing: 0;">{{ log.details }}</span>
+</div>
+
+                </div>
+            {% empty %}
+                <div style="color: #6c6c73; font-size: 11px; font-style: italic; padding-left: 10px; width: 100%; text-align: center;">Підриви за останні 30 хвилин відсутні</div>
+            {% endfor %}
+        </div>
+    </details>
+
+
+    <!-- ================= ЛЕНТА 3: ВТРАТА (ОНОВЛЕНО ПОД КЛАСС LOG) ================= -->
+    <details class="hud-lane-block" open>
+        <summary class="hud-lane-header bg-lane-lost">
+            <span>⚠️ Втрата ({{ count_lost }}) <span style="font-size:10px; font-weight:normal; opacity:0.8; margin-left:10px;">(Дані живуть 30 хв.)</span></span>
+        </summary>
+        <div class="hud-lane-grid">
+            {% for log in missions_lost %}
+                <div class="hud-schema-card" style="border-top: 3px solid #dc3545; opacity: 0.9;">
+                    <div class="card-crew-highlight">👤 {{ log.mission.contact_person|default:"Невідомо" }}</div>
+                    <div style="text-align: center; font-size: 11px; color: #dc3545; margin-top: -6px; margin-bottom: 8px; font-weight: bold;">
+                        ⏱️ Втрата: {{ log.timestamp|date:"H:i:s" }}
+                    </div>
+                    <div class="card-row-hud"><span>БКП:</span>{{ log.mission.bkp|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Борт:</span>{{ log.mission.uav_board|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота відео:</span>{{ log.mission.video_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота керування:</span>{{ log.mission.control_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Позиція:</span>{{ log.mission.location|default:"—" }}</div>
+                </div>
+            {% empty %}
+                <div style="color: #6c6c73; font-size: 11px; font-style: italic; padding-left: 10px; width: 100%; text-align: center;">Втрати за останні 30 хвилин відсутні</div>
+            {% endfor %}
+        </div>
+    </details>
+
+
+    <!-- ================= ЛЕНТА 4: НТП ================= -->
+    <details class="hud-lane-block" open>
+        <summary class="hud-lane-header bg-lane-ntp">
+            <span>⚡ НТП ({{ count_training }})</span>
+        </summary>
+        <div class="hud-lane-grid">
+            {% for mission in missions_ntp %}
+                <div class="hud-schema-card" style="border-top: 3px solid #b600ff;">
+                    <div class="card-crew-highlight">👤 {{ mission.contact_person }}</div>
+                    {% if mission.actual_start_time %}
+                        <div style="text-align: center; font-size: 11px; color: #b600ff; margin-top: -6px; margin-bottom: 8px; font-weight: bold;">⏱️ Старт НТП: {{ mission.actual_start_time|date:"H:i:s" }}</div>
+                    {% endif %}
+                    <div class="card-row-hud"><span>БКП:</span>{{ mission.bkp|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Борт:</span>{{ mission.uav_board|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота відео:</span>{{ mission.video_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота керування:</span>{{ mission.control_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Позиція:</span>{{ mission.location }}</div>
+                    
+                    <form method="POST" action="{% url 'change_status' mission.id 'back_to_bg1' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="sub_action" value="Посадка НТП">
+                        <button type="submit" class="btn-card-action">🔄 Посадка</button>
+                    </form>
+                </div>
+            {% empty %}
+                <div style="color: #6c6c73; font-size: 11px; font-style: italic; padding-left: 10px; width: 100%; text-align: center;">Навчальні польоти відсутні</div>
+            {% endfor %}
+        </div>
+    </details>
+
+    <!-- ================= ЛЕНТА 5: ЗЕМЛЯ ================= -->
+    <details class="hud-lane-block" open>
+        <summary class="hud-lane-header bg-lane-ground">
+            <span>🟢 Земля / Заступив на чергування / Повернувся БГ 1 ({{ count_ready }})</span>
+        </summary>
+        <div class="hud-lane-grid">
+            {% for mission in missions_ground %}
+                <div class="hud-schema-card" style="border-top: 3px solid #198754;">
+                    <div class="card-crew-highlight">👤 {{ mission.contact_person }}</div>
+                    {% if mission.actual_start_time %}
+                        <div style="text-align: center; font-size: 11px; color: #198754; margin-top: -6px; margin-bottom: 8px; font-weight: bold;">⏱️ На землі з: {{ mission.actual_start_time|date:"H:i:s" }}</div>
+                    {% endif %}
+                    <div class="card-row-hud"><span>БКП:</span>{{ mission.bkp|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Борт:</span>{{ mission.uav_board|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота відео:</span>{{ mission.video_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота керування:</span>{{ mission.control_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Позиція:</span>{{ mission.location }}</div>
+                </div>
+            {% empty %}
+                <div style="color: #6c6c73; font-size: 11px; font-style: italic; padding-left: 10px; width: 100%; text-align: center;">Немає готових екіпажів на землі</div>
+            {% endfor %}
+        </div>
+    </details>
+
+    <!-- ================= ЛЕНТА 6: НЕ БГ ================= -->
+    <details class="hud-lane-block" open>
+        <summary class="hud-lane-header bg-lane-not-ready">
+            <span>⚠️ Не БГ ({{ count_not_ready }})</span>
+        </summary>
+        <div class="hud-lane-grid">
+            {% for mission in missions_not_ready %}
+                <div class="hud-schema-card" style="border-top: 3px solid #ffaa00;">
+                    <div class="card-crew-highlight">👤 {{ mission.contact_person }}</div>
+                    {% if mission.actual_start_time %}
+                        <div style="text-align: center; font-size: 11px; color: #ffaa00; margin-top: -6px; margin-bottom: 8px; font-weight: bold;">⏱️ Аварія з: {{ mission.actual_start_time|date:"H:i:s" }}</div>
+                    {% endif %}
+                    <div class="card-row-hud"><span>БКП:</span>{{ mission.bkp|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Борт:</span>{{ mission.uav_board|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота відео:</span>{{ mission.video_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Частота керування:</span>{{ mission.control_frequency|default:"—" }}</div>
+                    <div class="card-row-hud"><span>Позиція:</span>{{ mission.location }}</div>
+                    <div class="card-row-hud" style="margin-top: 4px; border-top: 1px dashed #2d2d35; padding-top: 4px;">
+                        <span style="color:#ffaa00;">Причина:</span>{{ mission.not_ready_reason|default:"Не вказано" }}
+                    </div>
+                    
+                    <form method="POST" action="{% url 'change_status' mission.id 'back_to_bg1' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="sub_action" value="Відновлено адміном">
+                        <button type="submit" class="btn-card-action" style="background:#ffaa00; color:#111;">🔄 Введення в БГ</button>
+                    </form>
+                </div>
+            {% empty %}
+                <div style="color: #6c6c73; font-size: 11px; font-style: italic; padding-left: 10px; width: 100%; text-align: center;">Аварійні борти відсутні</div>
+            {% endfor %}
+        </div>
+    </details>
+
+</div>

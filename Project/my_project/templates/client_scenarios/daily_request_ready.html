@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Стилізація тактичної кнопки */
+    .btn-hud-capsule {
+        background-color: #16161a !important; 
+        border: 1px solid #3d3d45 !important; 
+        border-radius: 12px !important;       
+        padding: 6px !important;              
+        display: flex !important;
+        align-items: center !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease-in-out;
+        width: 100%;
+        min-height: 70px;                     
+    }
+
+    .hud-icon-block {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px !important;       
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .hud-text-block {
+        flex-grow: 1;
+        text-align: center;
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        padding-right: 56px; 
+    }
+
+    /* Велика зелена кнопка старту чергування */
+    .btn-start-duty {
+        background-color: #198754 !important;
+        border-color: #157347 !important;
+    }
+    .btn-start-duty .hud-icon-block {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+    .btn-start-duty .hud-text-block {
+        color: #ffffff;
+    }
+    .btn-start-duty:hover {
+        background-color: #157347 !important;
+        box-shadow: 0 0 15px rgba(25, 135, 84, 0.4);
+    }
+</style>
+
+<div class="app-body d-flex flex-column justify-content-center py-4">
+    
+    <!-- Головна картка повідомлення -->
+    <div class="p-4 rounded mb-3 text-start shadow-sm" style="background-color: #16161a; border: 1px solid #3d3d45;">
+        <div class="text-center mb-3">
+            <span class="badge bg-warning px-3 py-2" style="font-size: 13px; letter-spacing: 1px; color: #000; font-weight: bold;">
+                СТАТУС: Очікування
+            </span>
+        </div>
+        
+        <h5 class="text-uppercase tracking-wider mb-2" style="font-size: 14px; font-weight: 700; color: #ffaa00;">
+            🛡️ ОЧІКУВАННЯ СТАРТУ ЧЕРГУВАННЯ
+        </h5>
+        
+        <p class="text-muted small mb-0" style="line-height: 1.6;">
+            Ваша добова заявка сформована. Очікуйте команду або підтвердження від керівника для початку чергування та переходу в стан БГ 1.
+        </p>
+    </div>
+
+    <!-- ВЕЛИКА ТАКТИЧНА КНОПКА ДЛЯ САМОСТІЙНОГО ЗАПУСКУ СТАТУСУ БГ 1 -->
+    <a href="{% url 'change_status' mission.id 'start_duty' %}" class="btn-hud-capsule btn-start-duty">
+        <div class="hud-icon-block">🛡️</div>
+        <div class="hud-text-block">Почати чергування</div>
+    </a>
+
+</div>
+<!-- КНОПКА ПЕРЕХОДА В БГ 1 -->
+<div class="mt-3">
+    <a href="{% url 'change_status' mission.id 'start_duty' %}" class="btn-hud-capsule" style="background-color: #198754 !important; border: 1px solid #157347 !important; border-radius: 12px; padding: 6px; display: flex; align-items: center; text-decoration: none; min-height: 70px; width: 100%;">
+        <div class="hud-icon-block" style="width: 56px; height: 56px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; color: #fff;">🛡️</div>
+        <div class="hud-text-block" style="flex-grow: 1; text-align: center; font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 1.5px; padding-right: 56px; color: #fff;">Почати чергування</div>
+    </a>
+</div>
+
+{% endblock %}

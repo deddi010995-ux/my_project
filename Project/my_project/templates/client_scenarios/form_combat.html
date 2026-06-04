@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Фікс для того, щоб рамка не вилазила праворуч, та загальний стиль полів */
+    .hud-field-input {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        background-color: #16161a !important;
+        border: 1px solid #3d3d45 !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        padding: 10px 12px !important;
+        font-size: 15px !important;
+        outline: none !important;
+        transition: border-color 0.2s ease-in-out;
+    }
+    
+    /* Підсвічування поля при натисканні */
+    .hud-field-input:focus {
+        border-color: #0096ff !important;
+    }
+
+    /* Стиль для підписів полей (опціонально, для краси) */
+    .hud-field-label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        color: #a0a0aa;
+    }
+</style>
+
+<div class="app-body d-flex flex-column justify-content-center py-4">
+    <div class="text-center mb-4">
+        <h3 style="color: #0096ff; font-size: 1.25rem; letter-spacing: 2px; font-weight: 700;">ПАРАМЕТРИ ВИЛЬОТУ</h3>
+    </div>
+    
+    <form method="POST" action="{% url 'change_status' mission.id 'go_combat' %}" class="w-100">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label class="hud-field-label">По цілі</label>
+            <input type="text" name="target_number" class="hud-field-input" required placeholder="Вкажіть номер цілі або об'єкт">
+        </div>
+        
+        <div class="mb-4">
+            <label class="hud-field-label">Позиція (_список_)</label>
+            <input type="text" name="position_list" class="hud-field-input" required placeholder="Вкажіть позицію вильоту">
+        </div>
+        
+        <button type="submit" class="btn-hud-capsule" style="background-color: #198754 !important; border-color: #157347 !important; min-height: 70px; display: flex; align-items: center; width: 100%; border-radius: 12px; padding: 6px; border: 1px solid transparent; transition: background-color 0.2s;">
+            <div class="hud-icon-block" style="width: 56px; height: 56px; border-radius: 10px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 22px;">🚀</div>
+            <div class="hud-text-block" style="flex-grow: 1; text-align: center; color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; padding-right: 56px;">Працювати</div>
+        </button>
+    </form>
+    
+    <div class="text-center mt-4">
+        <a href="{% url 'client_dashboard' %}" style="font-size: 13px; color: #7d7d85; text-transform: uppercase; text-decoration: none; letter-spacing: 1px; transition: color 0.2s;" onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#7d7d85'">← Скасувати</a>
+    </div>
+</div>
+{% endblock %}

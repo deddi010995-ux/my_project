@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="app-body d-flex flex-column justify-content-center py-4">
+    <!-- Заголовок форми згідно блок-схеми -->
+    <h2 class="hud-field-label text-center mb-4" style="font-size: 1.5rem; letter-spacing: 2px;">ДОБОВА ЗАЯВКА</h2>
+
+    <form method="POST" class="w-100">
+        {% csrf_token %}
+        <!-- Передаємо екшен для обробки у views.py -->
+        <input type="hidden" name="action" value="submit_request">
+        
+        <!-- БКП та Борт в один рядок -->
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="hud-field-label">БКП (вибрати)</label>
+                <input type="text" name="bkp" class="hud-field-input" required placeholder="напр. БКП-1">
+            </div>
+            <div class="col-6">
+                <label class="hud-field-label">Борт</label>
+                <input type="text" name="uav_board" class="hud-field-input" required placeholder="напр. Борт-07">
+            </div>
+        </div>
+
+        <!-- Підрозділ -->
+        <div class="mb-3">
+            <label class="hud-field-label">Підрозділ</label>
+            <input type="text" name="department" class="hud-field-input" required placeholder="напр. 3 ОШБр">
+        </div>
+        
+        <!-- Частоти відео та керування в один рядок -->
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="hud-field-label">Частота відео</label>
+                <input type="text" name="video_frequency" class="hud-field-input" placeholder="напр. 5.8 GHz">
+            </div>
+            <div class="col-6">
+                <label class="hud-field-label">Частота керування</label>
+                <input type="text" name="control_frequency" class="hud-field-input" placeholder="напр. 915 MHz">
+            </div>
+        </div>
+
+        <!-- Район (+) -->
+        <div class="mb-3">
+            <label class="hud-field-label">Район (+)</label>
+            <input type="text" name="location" class="hud-field-input" required placeholder="Вкажіть район або сектор">
+        </div>
+        
+        <!-- Параметри радіусу та висоти -->
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="hud-field-label">Радіус (км)</label>
+                <input type="number" name="working_radius" class="hud-field-input" required placeholder="5">
+            </div>
+            <div class="col-6">
+                <label class="hud-field-label">Висота (м)</label>
+                <input type="number" name="working_height" class="hud-field-input" required placeholder="300">
+            </div>
+        </div>
+        
+        <!-- Контакт -->
+        <div class="mb-4">
+            <label class="hud-field-label">Контакт (Позивний)</label>
+            <input type="text" name="contact_person" class="hud-field-input" required placeholder="Введіть ваш позивний">
+        </div>
+        
+        <!-- Кнопки дій згідно схеми (Зелена "Подати" та Червона "Не зараз") -->
+        <div class="d-flex flex-column gap-2">
+            <button type="submit" class="btn-hud-capsule btn-ntp-node" style="background-color: #198754 !important; border-color: #198754 !important;">
+                <div class="hud-icon-block">✓</div>
+                <div class="hud-text-block">Подати</div>
+            </button>
+
+            <a href="{% url 'index' %}" class="btn-hud-capsule text-decoration-none text-center d-flex align-items-center justify-content-center" style="background-color: #dc3545 !important; border-color: #dc3545 !important; height: 50px;">
+                <div class="hud-icon-block">✕</div>
+                <div class="hud-text-block" style="color: #fff; font-weight: bold;">Не зараз</div>
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

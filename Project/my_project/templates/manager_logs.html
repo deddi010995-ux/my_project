@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .hud-logs-container {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        background: rgba(11, 11, 13, 0.9) !important;
+        z-index: 999999 !important;
+        padding: 24px !important;
+        box-sizing: border-box !important;
+        overflow-y: auto !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .hud-logs-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+    }
+    .hud-logs-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+        letter-spacing: 0.5px;
+    }
+    .btn-hud-back {
+        background: #16161a !important;
+        border: 1px solid #0096ff !important;
+        color: #0096ff !important;
+        padding: 10px 20px !important;
+        border-radius: 6px !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase;
+        text-decoration: none !important;
+        box-shadow: 0 0 8px rgba(0, 150, 255, 0.2);
+        transition: all 0.15s ease-in-out;
+    }
+    .btn-hud-back:hover { background: #0096ff !important; color: #ffffff !important; }
+    
+    .hud-log-panel {
+        background: rgba(17, 17, 20, 0.95) !important;
+        border: 1px solid #2d2d35 !important;
+        border-radius: 8px;
+        padding: 20px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .hud-table { width: 100%; border-collapse: collapse; font-size: 13px; color: #cbd5e1; }
+    .hud-table th, .hud-table td { text-align: left; padding: 12px; border-bottom: 1px solid #2d2d35; }
+    .hud-table th { color: #80808a; text-transform: uppercase; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+    .hud-table tr:hover { background: rgba(255,255,255,0.02); }
+    
+    .log-time-cell { font-family: monospace; color: #cbd5e1; font-size: 12.5px; }
+    .log-crew-name { color: #ffffff; font-weight: 700; font-size: 14px; }
+    
+    /* Стилізовані бейджи подій */
+    .badge-evt { padding: 4px 8px; border-radius: 4px; font-size: 10.5px; font-weight: bold; text-transform: uppercase; display: inline-block; }
+    .evt-combat { background: rgba(220, 53, 69, 0.15); color: #dc3545; border: 1px solid rgba(220, 53, 69, 0.3); }
+    .evt-ntp { background: rgba(182, 0, 255, 0.15); color: #b600ff; border: 1px solid rgba(182, 0, 255, 0.3); }
+    .evt-not-ready { background: rgba(255, 170, 0, 0.15); color: #ffaa00; border: 1px solid rgba(255, 170, 0, 0.3); }
+    .evt-system { background: rgba(108, 108, 115, 0.15); color: #a0a0aa; }
+    .evt-danger { background: rgba(220, 53, 69, 0.3); color: #ff4d4d; animation: pulse 2s infinite; }
+
+    /* Пульсація для бортів, які зараз летять */
+    .badge-in-flight {
+        background: rgba(25, 135, 84, 0.2);
+        color: #198754;
+        border: 1px solid #198754;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-weight: bold;
+        font-size: 11px;
+        animation: blinker 1.5s linear infinite;
+    }
+    @keyframes blinker { 50% { opacity: 0.4; } }
+</style>
+
+<div class="hud-logs-container">
+    <div class="hud-logs-header">
+        <h1 class="hud-logs-title">📋 СИСТЕМНИЙ ХРОНОЛОГІЧНИЙ ЖУРНАЛ ПОЛЬОТІВ</h1>
+        <a href="/manager/" class="btn-hud-back">🎮 Панель Керування</a>
+    </div>
+
+    <div class="hud-log-panel">
+               <table class="hud-table">
+            <thead>
+                <tr>
+                    <th style="width: 140px;">Екіпаж</th>
+                    <th style="width: 260px;">Подія</th>
+                    <th style="width: 180px;">Початок (Дата/Час)</th>
+                    <th style="width: 180px;">Завершення (Дата/Час)</th>
+                    <th>Системні деталі події</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                {% for event in events %}
+                <tr>
+                    <!-- СТОВБЧИК 1: ЕКІПАЖ -->
+                    <td class="log-crew-name"> {{ event.crew }}</td>
+                    
+                    <!-- СТОВБЧИК 2: ПОДІЯ -->
+                    <td>
+                        {% if "БОЙОВИЙ" in event.event %}
+                            <span class="badge-evt evt-combat">{{ event.event }}</span>
+                        {% elif "НТП" in event.event or "НАВЧАЛЬНИЙ" in event.event %}
+                            <span class="badge-evt evt-ntp">{{ event.event }}</span>
+                        {% elif "НЕ БГ" in event.event %}
+                            <span class="badge-evt evt-not-ready">{{ event.event }}</span>
+                        {% elif "ВТРАТА" in event.event %}
+                            <span class="badge-evt evt-danger">{{ event.event }}</span>
+                        {% else %}
+                            <span class="badge-evt evt-system">{{ event.event }}</span>
+                        {% endif %}
+                    </td>
+                    
+                    <!-- СТОВБЧИК 3: ПОЧАТОК -->
+                    <td class="log-time-cell">📅 {{ event.start_time|date:"d.m.Y" }} <span style="color:#0096ff; margin-left:4px;">⏱️ {{ event.start_time|date:"H:i:s" }}</span></td>
+                    
+                    <!-- СТОВБЧИК 4: ЗАВЕРШЕННЯ -->
+                    <td class="log-time-cell">
+                        {% if event.end_time %}
+                            📅 {{ event.end_time|date:"d.m.Y" }} <span style="color:#198754; margin-left:4px;">⏱️ {{ event.end_time|date:"H:i:s" }}</span>
+                        {% else %}
+                            <!-- Якщо end_time немає, значить борт ще виконує місію -->
+                            <span class="badge-in-flight">У ПОЛЬОТІ 🚀</span>
+                        {% endif %}
+                    </td>
+                    
+                    <!-- СТОВБЧИК 5: ДЕТАЛІ -->
+                    <td style="color: #a0a0aa; font-size: 12.5px;">{{ event.details }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #6c6c73; padding: 30px;">Польотна історія порожня</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

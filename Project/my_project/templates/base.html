@@ -1,0 +1,152 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirControl — Панель Екіпажу</title>
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <style>
+        /* Тактичний фон з радіальним затемненням та цифровим шумом брезенту */
+        body {
+        /* Об'єднуємо затемнення та вашу основну картинку bg.jpg */
+        background-image: linear-gradient(rgba(11, 19, 30, 0.30), rgba(11, 19, 30, 0.30)), url("{% static 'images/background.png' %}");
+        
+        /* Тактичні налаштування адаптивності фону */
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        
+        /* Системні налаштування інтерфейсу */
+        color: #ffffff;
+        font-family: 'Inter', -apple-system, system-ui, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+        /* Центрований контейнер-додаток */
+        .app-container {
+            max-width: 420px;
+            width: 100%;
+            background-color: #1a1a22; 
+            border-radius: 16px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
+            border: 1px solid #2d2d35;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin: auto; 
+        }
+
+        /* Додано внутрішній відступ для всієї картки, щоб контент не тиснув на краї */
+        .app-body {
+            padding: 28px !important;
+            flex-grow: 1;
+        }
+
+        /* ==================================================== */
+        /* КОРИГУВАННЯ ВІДСТУПІВ ПОЛЕЙ ТА НАПИСІВ ЗІ СКРІНШОТУ */
+        /* ==================================================== */
+        
+        /* Текстовий опис поля НАД прямокутником */
+        .hud-field-label {
+            color: #8c8c96; 
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px; /* Збільшено відступ до рамки поля */
+            display: block;
+            padding-left: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Тонкий прямокутний блок для заповнення */
+        .hud-field-input {
+            background-color: transparent !important;
+            border: 1px solid #44444c !important; 
+            color: #ffffff !important;
+            border-radius: 8px !important;       
+            padding: 14px 16px !important; /* Трохи збільшено внутрішній простір для тексту */
+            font-size: 15px !important;
+            width: 100%;
+            outline: none !important;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        /* Примусовий відступ між самими блоками вводу, щоб вони не злипалися */
+        .mb-3, .mb-4 {
+            margin-bottom: 24px !important; /* Розсуваємо поля між собою */
+        }
+
+        /* Окремий збільшений відступ для останнього поля перед кнопками дій */
+        .mb-5 {
+            margin-bottom: 36px !important; /* Створює чітку межу між вводом та кнопками */
+        }
+
+        .hud-field-input:focus {
+            border-color: #9d4edf !important; 
+            box-shadow: 0 0 8px rgba(157, 78, 223, 0.2) !important;
+        }
+
+        .hud-field-help {
+            color: #64646c;
+            font-size: 11px;
+            margin-top: 6px;
+            display: block;
+            padding-left: 2px;
+        }
+
+        /* ==================================================== */
+        /* СТИЛІЗАЦІЯ КНОПОК ТА СТРУКТУРИ ГАПІВ               */
+        /* ==================================================== */
+        
+        /* Відступ всередині вертикального стеку кнопок */
+        .d-flex.flex-column.gap-3 {
+            gap: 16px !important; /* Робить інтервал між кнопками «Зліт» та «Скасувати» просторішим */
+        }
+
+        .btn-hud-capsule {
+            background-color: #16161a !important;
+            border: 1px solid #3d3d45 !important;
+            border-radius: 12px !important;
+            padding: 6px !important;
+            display: flex !important;
+            align-items: center !important;
+            text-decoration: none !important;
+            transition: all 0.2s ease-in-out;
+            width: 100%;
+            min-height: 70px;
+        }
+        .hud-icon-block {
+            width: 56px; height: 56px; border-radius: 10px !important;
+            display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+        }
+        .hud-text-block { flex-grow: 1; text-align: center; font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 1.5px; padding-right: 56px; }
+        
+        .btn-ntp-node .hud-icon-block { background-color: rgba(157, 78, 223, 0.2); color: #b166f0; }
+        .btn-ntp-node .hud-text-block { color: #b166f0; }
+        .btn-ntp-node:hover { border-color: #9d4edf !important; box-shadow: 0 0 15px rgba(157, 78, 223, 0.4); }
+        
+        .btn-combat-node .hud-icon-block { background-color: rgba(255, 51, 102, 0.2); color: #ff3366; }
+        .btn-combat-node .hud-text-block { color: #ff3366; }
+        .btn-combat-node:hover { border-color: #ff3366 !important; box-shadow: 0 0 15px rgba(255, 51, 102, 0.4); }
+        
+        .btn-warning-node .hud-icon-block { background-color: rgba(255, 170, 0, 0.2); color: #ffaa00; }
+        .btn-warning-node .hud-text-block { color: #ffaa00; }
+        .btn-warning-node:hover { border-color: #ffaa00 !important; box-shadow: 0 0 15px rgba(255, 170, 0, 0.4); }
+        
+        .btn-close-node .hud-icon-block { background-color: rgba(125, 125, 133, 0.2); color: #7d7d85; }
+        .btn-close-node .hud-text-block { color: #7d7d85; }
+        .btn-close-node:hover { border-color: #7d7d85 !important; box-shadow: 0 0 15px rgba(125, 125, 133, 0.3); }
+    </style>
+</head>
+<body class="py-4">
+
+    <div class="app-container shadow-lg">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+</body>
+</html>

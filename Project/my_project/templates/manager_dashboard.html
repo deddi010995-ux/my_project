@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- НАТИВНИЙ ХАК БЕЗ JS: Змушує браузер самому перезавантажувати сторінку кожні 3 секунди -->
+<meta http-equiv="refresh" content="3">
+
+<div class="container-fluid px-4 py-3">
+    <!-- Оскільки AJAX більше немає, ми просто рендеримо нашу схему напряму -->
+    <div class="w-100 text-start">
+         {% include 'partials/manager_table.html' %}
+    </div>
+</div>
+{% endblock %}

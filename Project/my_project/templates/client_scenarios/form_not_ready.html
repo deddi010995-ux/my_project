@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Фікс для того, щоб рамка textarea та input не вилазила праворуч, та їхній стиль */
+    .hud-field-input {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        background-color: #16161a !important;
+        border: 1px solid #3d3d45 !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        padding: 10px 12px !important;
+        font-size: 15px !important;
+        outline: none !important;
+        transition: border-color 0.2s ease-in-out;
+    }
+    
+    /* Підсвічування полів при натисканні (помаранчеве під тон заголовка) */
+    .hud-field-input:focus {
+        border-color: #ffaa00 !important;
+    }
+
+    /* Стиль для підписів полей */
+    .hud-field-label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    /* Стилізація кнопок */
+    .btn-hud-capsule {
+        background-color: #16161a !important; 
+        border: 1px solid #3d3d45 !important; 
+        border-radius: 12px !important;       
+        padding: 6px !important;              
+        display: flex !important;
+        align-items: center !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease-in-out;
+        width: 100%;
+        min-height: 70px;                     
+    }
+
+    .hud-icon-block {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px !important;       
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .hud-text-block {
+        flex-grow: 1;
+        text-align: center;
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        padding-right: 56px; 
+    }
+
+    /* Стиль кнопки "Почати" (Помаранчево-жовтий неон) */
+    .btn-start-warning {
+        background-color: #ffaa00 !important;
+        border-color: #e09600 !important;
+    }
+    .btn-start-warning .hud-icon-block {
+        background-color: rgba(0, 0, 0, 0.2);
+        color: #ffffff;
+    }
+    .btn-start-warning .hud-text-block {
+        color: #000000; /* Чорний текст на жовтому фоні для кращої читаємості */
+    }
+    .btn-start-warning:hover {
+        background-color: #e09600 !important;
+        box-shadow: 0 0 15px rgba(255, 170, 0, 0.4);
+    }
+
+    /* Кнопка скасування */
+    .btn-cancel-sub {
+        font-size: 13px;
+        color: #7d7d85;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    .btn-cancel-sub:hover { color: #ffffff; }
+</style>
+
+<div class="app-body d-flex flex-column justify-content-center py-4">
+    
+    <div class="text-center mb-4">
+        <h3 style="color: #ffaa00; font-size: 1.25rem; letter-spacing: 2px; font-weight: 700;">ФОРМУВАННЯ СТАТУСУ: НЕ БГ</h3>
+    </div>
+
+    <form action="{% url 'change_status' mission.id 'go_not_ready' %}" method="POST" class="w-100">
+        {% csrf_token %}
+        
+        <!-- Поле 1: Причини згідно блок-схеми -->
+        <div class="mb-3">
+            <label class="hud-field-label" style="color: #ffaa00;">Причини</label>
+            <textarea name="reason" class="hud-field-input" rows="3" style="resize: none;" required placeholder="Опишіть технічну проблему або несприятливі умови..."></textarea>
+        </div>
+        
+        <!-- Поле 2: Орієнтовний час відновлення згідно блок-схеми -->
+        <div class="mb-4">
+            <label class="hud-field-label" style="color: #ffaa00;">Орієнтовний час відновлення</label>
+            <input type="text" name="recovery_time" class="hud-field-input" required placeholder="напр. 30 хв / до 18:00 / покращення умов">
+        </div>
+        
+        <!-- Велика тактична кнопка: ПОЧАТИ -->
+        <button type="submit" class="btn-hud-capsule btn-start-warning">
+            <div class="hud-icon-block">⏱️</div>
+            <div class="hud-text-block">Почати</div>
+        </button>
+    </form>
+
+    <!-- Посилання "Скасувати" згідно схеми для повернення на головну -->
+    <div class="text-center mt-4">
+        <a href="{% url 'client_dashboard' %}" class="btn-cancel-sub">
+            ← Скасувати
+        </a>
+    </div>
+</div>
+{% endblock %}

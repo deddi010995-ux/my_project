@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow border-0 rounded-3 bg-white">
+            <div class="card-body p-5">
+                <h3 class="text-center mb-4 fw-bold text-dark">🔐 Вхід у систему</h3>
+                
+                {% if error %}
+                    <div class="alert alert-danger py-2" role="alert">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Логін / Позивний</label>
+                        <input type="text" name="username" class="form-control form-control-lg" placeholder="Введіть логін" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label text-muted small fw-bold">Пароль</label>
+                        <input type="password" name="password" class="form-control form-control-lg" placeholder="••••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">
+                        Увійти в систему
+                    </button>
+                </form>
+                
+                <div class="text-center bg-light p-3 rounded text-muted small mt-4">
+                    <b>Для входу використовуйте:</b><br>
+                    Логін адміністратора: <code class="text-dark">1111</code><br>
+                    Пароль: <code class="text-dark">12345</code> (або той, який ви успішно створили)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
